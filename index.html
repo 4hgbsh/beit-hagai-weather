@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מה לובשים היום בבית חגי? 🌤️</title>
+<meta name="theme-color" content="#5aa9e6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#2b2d42; --card:#ffffffee; --sky1:#7cc6fe; --sky2:#cfe9ff; --accent:#ff7a59; --soft:#6c7a96; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Rubik",system-ui,"Segoe UI",Arial,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,var(--sky1),var(--sky2));min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+  body.cold{--sky1:#6f8fb8;--sky2:#d7e3f4}
+  body.rainy{--sky1:#64799b;--sky2:#c9d6e8}
+  body.warm{--sky1:#7cc6fe;--sky2:#e6f6ff}
+  body.hot{--sky1:#ffb347;--sky2:#fff1c9}
+  body.night{--sky1:#2f3f73;--sky2:#7d8fc4}
+
+  /* ---------- רקע מונפש ---------- */
+  .sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .drift{position:absolute;opacity:.85;animation:drift linear infinite}
+  @keyframes drift{from{transform:translateX(110vw)}to{transform:translateX(-60vw)}}
+  .drop{position:absolute;top:-20px;width:3px;height:16px;border-radius:3px;background:#ffffffaa;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh)}}
+  .flake{position:absolute;top:-20px;width:9px;height:9px;border-radius:50%;background:#fff;animation:snow linear infinite}
+  @keyframes snow{0%{transform:translate(0,0)}50%{transform:translate(18px,55vh)}100%{transform:translate(-10px,110vh)}}
+  .glow{position:absolute;top:-120px;left:-120px;width:340px;height:340px;border-radius:50%;
+    background:radial-gradient(circle,#fff6b0 0%,#ffd16655 45%,transparent 70%);animation:pulse 4s ease-in-out infinite}
+  @keyframes pulse{50%{transform:scale(1.12)}}
+  .star{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;animation:twinkle 2.5s ease-in-out infinite}
+  @keyframes twinkle{50%{opacity:.2}}
+
+  /* ---------- מבנה ---------- */
+  main{position:relative;z-index:1;max-width:440px;margin:0 auto;padding:16px 14px 28px;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--card);border-radius:26px;padding:16px;box-shadow:0 8px 0 #00000014,0 12px 28px #00000018;
+        opacity:0;transform:translateY(24px) scale(.97);animation:rise .6s cubic-bezier(.2,1.4,.4,1) forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+
+  .hero{display:flex;align-items:center;gap:12px}
+  .hero .big-icon{width:88px;height:88px;flex:none}
+  .hello{font-size:28px;font-weight:800;line-height:1.1}
+  .date{font-size:15px;color:var(--soft);font-weight:500;margin-top:2px}
+  .mood{margin-top:6px;font-size:18px;font-weight:700}
+  .range{display:inline-block;margin-top:6px;background:#2b2d420d;border-radius:999px;padding:3px 12px;font-weight:700;font-size:16px}
+  .scene{display:block;width:100%;height:auto;margin-top:12px;border-radius:20px;overflow:hidden}
+  .pop-in{transform-box:fill-box;transform-origin:center bottom;animation:popin .6s 1s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes popin{from{transform:scale(0)}to{transform:scale(1)}}
+
+  h2{font-size:19px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .stations{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:end}
+  .st{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;transform:scale(.4);animation:pop .5s cubic-bezier(.2,1.6,.4,1) forwards}
+  @keyframes pop{to{opacity:1;transform:none}}
+  .st .lbl{font-size:13px;font-weight:700}
+  .st .hr{font-size:11px;color:var(--soft);font-weight:500;margin-top:-4px}
+  .st .ic{width:48px;height:48px}
+  .thermo{position:relative;width:20px;height:70px;margin-top:2px}
+  .thermo .tube{position:absolute;left:4px;top:0;width:12px;height:58px;border-radius:8px;background:#eef1f6;border:2.5px solid var(--ink);overflow:hidden}
+  .thermo .fill{position:absolute;bottom:0;left:0;right:0;height:0;transition:height 1.2s cubic-bezier(.3,1.3,.5,1)}
+  .thermo .bulb{position:absolute;left:0;bottom:0;width:20px;height:20px;border-radius:50%;border:2.5px solid var(--ink)}
+  .st .t{font-size:22px;font-weight:800;line-height:1}
+  .st .rain{font-size:12px;font-weight:700;color:#3a86ff;min-height:15px}
+  .feels{margin-top:12px;background:#e8f1ff;border-radius:16px;padding:8px 12px;font-size:15px;font-weight:700;text-align:center}
+
+  .say{font-size:19px;font-weight:800;line-height:1.35;margin-bottom:12px}
+  .say b{color:var(--accent)}
+  .clothes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .item{display:flex;flex-direction:column;align-items:center;gap:4px;background:#f6f8fc;border-radius:20px;padding:8px 4px 10px;
+        opacity:0;transform:translateY(-60px) rotate(-12deg);animation:drop-in .7s cubic-bezier(.2,1.6,.4,1) forwards}
+  @keyframes drop-in{to{opacity:1;transform:none}}
+  .item svg{width:64px;height:64px}
+  .item.wiggle svg{animation:wiggle 2.6s ease-in-out infinite}
+  @keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-8deg)}90%{transform:rotate(8deg)}95%{transform:rotate(-4deg)}}
+  .item span{font-size:14px;font-weight:700;text-align:center}
+  .tips{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .tip{display:flex;align-items:center;gap:8px;background:#fff4e6;border-radius:14px;padding:8px 12px;font-weight:700;font-size:15px;
+       opacity:0;transform:translateX(-30px);animation:slide .5s ease-out forwards}
+  .tip .e{font-size:22px}
+  @keyframes slide{to{opacity:1;transform:none}}
+  .fact{margin-top:12px;background:#efe7ff;border-radius:16px;padding:10px 12px;font-size:15px;font-weight:500;line-height:1.4;
+        opacity:0;animation:slide .5s ease-out forwards}
+  .fact b{display:block;font-weight:800;margin-bottom:2px}
+
+  .again{align-self:center;border:none;background:#ffffffcc;color:var(--ink);font:700 15px "Rubik",sans-serif;padding:10px 18px;border-radius:999px;
+         box-shadow:0 4px 0 #00000018;cursor:pointer}
+  .again:active{transform:translateY(2px);box-shadow:0 2px 0 #00000018}
+  .foot{text-align:center;font-size:11px;color:#2b2d4299}
+  body.night .foot{color:#ffffffaa}
+
+  .rays{animation:spin 14s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .bob{animation:bob 3s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-3px)}}
+  .rd{animation:rd 1s linear infinite}
+  @keyframes rd{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(12px);opacity:0}}
+  .bolt{animation:flash 2.2s infinite}
+  @keyframes flash{0%,70%,100%{opacity:1}75%,85%{opacity:.2}}
+
+  .msg{text-align:center;font-size:18px;font-weight:700;padding:30px 10px}
+  .loading .dot{display:inline-block;animation:bob 1s infinite}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    .sky{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<main id="app"><div class="card msg loading">רגע, בודקים מה קורה בחוץ<span class="dot">...</span> 🔭</div></main>
+
+<script>
+/* =====================================================
+   הגדרות
+   ===================================================== */
+// מקומות לתחזית. בעתיד אפשר להוסיף כאן מקומות ולבחור ביניהם עם ?place=
+const PLACES = {
+  "beit-hagai": { name:"בית חגי", lat:31.49, lon:35.10 }
+};
+const DEFAULT_PLACE = "beit-hagai";
+const PLACE = PLACES[new URLSearchParams(location.search).get("place")] || PLACES[DEFAULT_PLACE];
+const LAT = PLACE.lat, LON = PLACE.lon;   // מיקום כללי של היישוב (לא כתובת)
+const TZ  = "Asia/Jerusalem";
+const SWITCH_TO_TOMORROW = 17;        // מ-17:00 מראים את מחר
+const SWITCH_TO_TODAY    = 4;         // מ-04:00 מראים את היום
+const STATIONS = [ {h:7,name:"בוקר"}, {h:10,name:"הפסקה"}, {h:13,name:"צהריים"}, {h:16,name:"אחה״צ"} ];
+
+/* =====================================================
+   ציורים: אייקוני מזג אוויר ובגדים (מצוירים על ידינו)
+   ===================================================== */
+const S = 'stroke="#2b2d42" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const CLOUD = (fill="#fff") => `<path ${S} fill="${fill}" d="M28 72 Q12 72 12 58 Q12 44 28 44 Q30 28 48 28 Q64 28 68 42 Q88 40 88 58 Q88 72 72 72 Z"/>`;
+const SUN = (cx=50,cy=50,r=18) => `
+  <g class="rays" style="transform-origin:${cx}px ${cy}px">${[0,45,90,135,180,225,270,315].map(a=>{
+    const rad=a*Math.PI/180;
+    return `<line ${S} stroke="#f4a100" x1="${cx+Math.cos(rad)*(r+7)}" y1="${cy+Math.sin(rad)*(r+7)}" x2="${cx+Math.cos(rad)*(r+16)}" y2="${cy+Math.sin(rad)*(r+16)}"/>`}).join("")}</g>
+  <circle ${S} cx="${cx}" cy="${cy}" r="${r}" fill="#ffd166"/>
+  <circle cx="${cx-6}" cy="${cy-3}" r="2.5" fill="#2b2d42"/><circle cx="${cx+6}" cy="${cy-3}" r="2.5" fill="#2b2d42"/>
+  <path d="M${cx-6} ${cy+5} Q${cx} ${cy+11} ${cx+6} ${cy+5}" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`;
+const MOON = `<path ${S} fill="#fff3b0" d="M62 18 A32 32 0 1 0 82 70 A26 26 0 1 1 62 18 Z"/><circle cx="44" cy="46" r="2.5" fill="#2b2d42"/><path d="M40 56 Q46 60 52 56" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`;
+const drops = (color="#3a86ff") => [30,48,66].map((x,i)=>`<line class="rd" style="animation-delay:${i*.3}s" ${S} stroke="${color}" x1="${x}" y1="80" x2="${x-4}" y2="90"/>`).join("");
+const flakes = () => [30,50,70].map((x,i)=>`<circle class="rd" style="animation-delay:${i*.35}s" cx="${x}" cy="84" r="4.5" fill="#fff" stroke="#2b2d42" stroke-width="2.5"/>`).join("");
+
+const WEATHER_ICON = {
+  clear:   `<svg viewBox="0 0 100 100" overflow="visible">${SUN()}</svg>`,
+  partly:  `<svg viewBox="0 0 100 100" overflow="visible">${SUN(38,36,15)}<g class="bob" transform="translate(6,10)">${CLOUD()}</g></svg>`,
+  cloudy:  `<svg viewBox="0 0 100 100"><g class="bob">${CLOUD("#eef1f6")}</g></svg>`,
+  fog:     `<svg viewBox="0 0 100 100"><g class="bob">${CLOUD("#eef1f6")}</g><line ${S} x1="18" y1="82" x2="82" y2="82"/><line ${S} x1="28" y1="92" x2="72" y2="92"/></svg>`,
+  drizzle: `<svg viewBox="0 0 100 100" overflow="visible"><g class="bob">${CLOUD("#e3e8f0")}</g>${drops("#5aa9e6")}</svg>`,
+  rain:    `<svg viewBox="0 0 100 100" overflow="visible"><g class="bob">${CLOUD("#cfd8e6")}</g>${drops()}</svg>`,
+  snow:    `<svg viewBox="0 0 100 100" overflow="visible"><g class="bob">${CLOUD("#eef1f6")}</g>${flakes()}</svg>`,
+  storm:   `<svg viewBox="0 0 100 100" overflow="visible"><g class="bob">${CLOUD("#b8c3d6")}</g><path class="bolt" ${S} fill="#ffd166" d="M52 66 L40 86 L50 86 L44 100 L62 78 L52 78 L58 66 Z"/></svg>`,
+  moon:    `<svg viewBox="0 0 100 100" overflow="visible"><g class="bob">${MOON}</g></svg>`
+};
+
+const C = {
+  tshirt:   ["חולצה קצרה",  `<path ${S} fill="#ff6b6b" d="M30 18 L42 12 Q50 22 58 12 L70 18 L90 36 L77 48 L70 42 L70 88 L30 88 L30 42 L23 48 L10 36 Z"/>`],
+  long:     ["חולצה ארוכה", `<path ${S} fill="#f15bb5" d="M30 16 L42 10 Q50 20 58 10 L70 16 L84 34 L92 80 L80 83 L71 48 L70 90 L30 90 L29 48 L20 83 L8 80 L16 34 Z"/>`],
+  hoodie:   ["קפוצ'ון",      `<path ${S} fill="#06d6a0" d="M34 20 Q34 4 50 4 Q66 4 66 20 Z"/><path ${S} fill="#06d6a0" d="M30 18 L40 14 Q50 26 60 14 L70 18 L84 36 L92 80 L80 83 L71 50 L70 92 L30 92 L29 50 L20 83 L8 80 L16 36 Z"/><path ${S} fill="#05b386" d="M38 66 L62 66 L66 84 L34 84 Z"/><line ${S} x1="46" y1="24" x2="45" y2="38"/><line ${S} x1="54" y1="24" x2="55" y2="38"/>`],
+  coat:     ["מעיל",         `<path ${S} fill="#e85d75" d="M30 14 L42 8 L50 20 L58 8 L70 14 L84 34 L92 82 L80 85 L72 50 L72 96 L28 96 L28 50 L20 85 L8 82 L16 34 Z"/><line ${S} x1="50" y1="22" x2="50" y2="96"/><circle cx="43" cy="40" r="3.5" fill="#2b2d42"/><circle cx="43" cy="58" r="3.5" fill="#2b2d42"/><circle cx="43" cy="76" r="3.5" fill="#2b2d42"/><path ${S} fill="#ffe1e7" d="M42 8 L50 20 L38 28 Z"/><path ${S} fill="#ffe1e7" d="M58 8 L50 20 L62 28 Z"/>`],
+  pants:    ["מכנסיים ארוכים", `<path ${S} fill="#3a86ff" d="M28 8 L72 8 L77 94 L56 94 L50 40 L44 94 L23 94 Z"/><line ${S} x1="28" y1="20" x2="72" y2="20"/>`],
+  shorts:   ["מכנסיים קצרים", `<path ${S} fill="#3a86ff" d="M26 22 L74 22 L81 70 L56 72 L50 46 L44 72 L19 70 Z"/><line ${S} x1="26" y1="33" x2="74" y2="33"/>`],
+  sneakers: ["נעליים סגורות", `<path ${S} fill="#ef476f" d="M10 70 L12 42 Q30 46 40 34 L52 38 Q60 56 86 60 Q95 63 93 72 L10 72 Z"/><rect ${S} x="8" y="70" width="87" height="13" rx="6" fill="#fff"/><line ${S} x1="30" y1="46" x2="40" y2="54"/><line ${S} x1="38" y1="42" x2="47" y2="50"/>`],
+  sandals:  ["סנדלים",       `<path ${S} fill="#c68b59" d="M12 74 Q12 64 28 64 L82 62 Q93 64 91 75 Q89 82 78 82 L22 82 Q12 82 12 74Z"/><path ${S} fill="none" stroke="#8d5a34" d="M30 64 Q40 40 54 64"/><path ${S} fill="none" stroke="#8d5a34" d="M60 63 Q69 44 78 62"/>`],
+  beanie:   ["כובע גרב",     `<path ${S} fill="#ffb703" d="M20 66 Q20 22 50 22 Q80 22 80 66 Z"/><rect ${S} x="16" y="60" width="68" height="20" rx="7" fill="#fb8500"/><line ${S} x1="30" y1="62" x2="30" y2="78"/><line ${S} x1="43" y1="62" x2="43" y2="78"/><line ${S} x1="57" y1="62" x2="57" y2="78"/><line ${S} x1="70" y1="62" x2="70" y2="78"/><circle ${S} cx="50" cy="17" r="9" fill="#fff"/>`],
+  gloves:   ["כפפות",        `<path ${S} fill="#4cc9f0" d="M30 82 L30 44 Q30 18 50 18 Q68 18 68 44 L68 56 Q79 46 85 54 Q89 61 70 78 L70 82 Z"/><rect ${S} x="27" y="78" width="46" height="15" rx="5" fill="#fff"/>`],
+  umbrella: ["מטרייה",       `<path ${S} fill="#9b5de5" d="M8 52 Q8 12 50 12 Q92 12 92 52 Q82 44 71 52 Q60 44 50 52 Q40 44 29 52 Q18 44 8 52 Z"/><line ${S} x1="50" y1="52" x2="50" y2="84"/><path ${S} fill="none" d="M50 84 Q50 95 41 92"/>`],
+  cap:      ["כובע מצחייה",  `<path ${S} fill="#ffd166" d="M20 62 Q20 28 50 28 Q78 28 78 62 Z"/><path ${S} fill="#f4a100" d="M70 62 Q92 58 97 68 L68 68 Z"/><circle cx="49" cy="27" r="4" fill="#2b2d42"/>`],
+  bottle:   ["בקבוק מים",    `<rect ${S} x="40" y="10" width="20" height="14" rx="3" fill="#3a86ff"/><rect ${S} x="33" y="24" width="34" height="68" rx="12" fill="#bde0fe"/><path d="M36 52 Q50 46 64 52 L64 82 Q64 89 56 89 L44 89 Q36 89 36 82 Z" fill="#4cc9f0"/>`],
+  sunscreen:["קרם הגנה",     `<path ${S} fill="#fff3c4" d="M30 12 L70 12 L64 76 L36 76 Z"/><rect ${S} x="38" y="76" width="24" height="14" rx="3" fill="#ff7a59"/><circle cx="50" cy="40" r="10" fill="#ffd166" stroke="#f4a100" stroke-width="3"/>`],
+  raincoat: ["מעיל גשם",     `<path ${S} fill="#ffd60a" d="M36 18 Q36 2 50 2 Q64 2 64 18 Z"/><path ${S} fill="#ffd60a" d="M30 16 L40 12 L50 22 L60 12 L70 16 L84 36 L92 82 L80 85 L72 52 L74 96 L26 96 L28 52 L20 85 L8 82 L16 36 Z"/><line ${S} x1="50" y1="24" x2="50" y2="96"/>`]
+};
+
+/* =====================================================
+   ציור הסצנה: ילד/ה + כלב או חתול לפי מזג האוויר
+   ===================================================== */
+const K = 'stroke="#2b2d42" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const SKIN = "#f2c29b", HAIR = "#6b4226";
+const spin = (from,to,cx,cy,dur) => `<animateTransform attributeName="transform" type="rotate" additive="sum" values="${from} ${cx} ${cy};${to} ${cx} ${cy};${from} ${cx} ${cy}" dur="${dur}s" repeatCount="indefinite"/>`;
+const move = (vals,dur) => `<animateTransform attributeName="transform" type="translate" additive="sum" values="${vals}" dur="${dur}s" repeatCount="indefinite"/>`;
+
+function kid(x, o){
+  // o: top, topColor, bottom('pants'|'shorts'), hat, arm('wave'|'umbrella'|'icecream'|'hug'|'down'), girl, mouth, shiver, bounce, gloves
+  const top = o.topColor;
+  const hand = o.gloves ? "#4cc9f0" : SKIN;
+  const legs = o.bottom==="shorts"
+    ? `<rect ${K} x="-12" y="-24" width="9" height="22" fill="${SKIN}"/><rect ${K} x="3" y="-24" width="9" height="22" fill="${SKIN}"/><rect ${K} x="-15" y="-36" width="30" height="14" rx="4" fill="#3a86ff"/>`
+    : `<rect ${K} x="-13" y="-36" width="11" height="34" rx="3" fill="#3a86ff"/><rect ${K} x="2" y="-36" width="11" height="34" rx="3" fill="#3a86ff"/>`;
+  const shoes = o.bottom==="shorts"
+    ? `<path ${K} fill="#c68b59" d="M-17 0 L-2 0 L-2 -4 L-16 -4 Z"/><path ${K} fill="#c68b59" d="M2 0 L17 0 L16 -4 L2 -4 Z"/>`
+    : `<rect ${K} x="-17" y="-6" width="16" height="7" rx="3" fill="#ef476f"/><rect ${K} x="1" y="-6" width="16" height="7" rx="3" fill="#ef476f"/>`;
+  const bodyH = o.top==="coat" ? 42 : 36;
+  let body = `<rect ${K} x="-17" y="-68" width="34" height="${bodyH}" rx="11" fill="${top}"/>`;
+  if (o.top==="coat") body += `<line ${K} x1="0" y1="-66" x2="0" y2="-28"/><circle cx="-5" cy="-56" r="2" fill="#2b2d42"/><circle cx="-5" cy="-44" r="2" fill="#2b2d42"/>`;
+  if (o.top==="hoodie") body += `<path ${K} fill="#05b386" d="M-9 -46 L9 -46 L11 -36 L-11 -36 Z"/>`;
+  const armLine = (x1,y1,x2,y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2b2d42" stroke-width="11" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${top}" stroke-width="6" stroke-linecap="round"/><circle ${K} cx="${x2}" cy="${y2}" r="4.5" fill="${hand}"/>`;
+  let arms = "", extra = "";
+  if (o.arm==="hug"){
+    arms = armLine(-14,-60,7,-48) + armLine(14,-60,-7,-46);
+  } else {
+    arms = armLine(-15,-60,-22,-38);
+    if (o.arm==="wave") arms += `<g>${armLine(15,-60,30,-84)}${spin(-18,14,15,-60,1)}</g>`;
+    else if (o.arm==="umbrella"){
+      arms += armLine(15,-60,24,-80);
+      extra = `<g>${move("0 0;0 -3;0 0",2.4)}<line ${K} x1="24" y1="-78" x2="24" y2="-124"/>
+        <path ${K} fill="#9b5de5" d="M-16 -118 Q-14 -150 24 -150 Q62 -150 64 -118 Q54 -126 44 -118 Q34 -126 24 -118 Q14 -126 4 -118 Q-6 -126 -16 -118 Z"/>
+        <path d="M4 -144 Q14 -134 24 -148" fill="none" stroke="#c9a7ff" stroke-width="3" stroke-linecap="round"/></g>`;
+    }
+    else if (o.arm==="icecream"){
+      arms += armLine(15,-60,28,-52);
+      extra = `<path ${K} fill="#f4a261" d="M22 -54 L34 -54 L28 -36 Z"/><circle ${K} cx="28" cy="-60" r="8" fill="#ffafcc"/><circle cx="25" cy="-63" r="2" fill="#fff"/>
+        <circle cx="34" cy="-55" r="2" fill="#ffafcc">${move("0 0;0 10;0 10",1.6)}<animate attributeName="opacity" values="1;1;0" dur="1.6s" repeatCount="indefinite"/></circle>`;
+    }
+    else arms += armLine(15,-60,22,-38);
+  }
+  const hair = o.girl
+    ? `<circle ${K} cx="-20" cy="-86" r="7" fill="${HAIR}"/><circle ${K} cx="20" cy="-86" r="7" fill="${HAIR}"/>`
+    : "";
+  const head = `<circle ${K} cx="0" cy="-86" r="18" fill="${SKIN}"/>
+    <path ${K} fill="${HAIR}" d="M-18 -88 Q-17 -106 0 -106 Q17 -106 18 -88 Q8 -97 -18 -88 Z"/>
+    <circle cx="-6" cy="-86" r="2.4" fill="#2b2d42"/><circle cx="6" cy="-86" r="2.4" fill="#2b2d42"/>
+    <circle cx="-11" cy="-79" r="3.5" fill="#ff7a8a" opacity=".45"/><circle cx="11" cy="-79" r="3.5" fill="#ff7a8a" opacity=".45"/>
+    ${o.mouth==="o" ? `<ellipse cx="0" cy="-77" rx="3" ry="3.5" fill="#2b2d42"/>`
+      : o.mouth==="grin" ? `<path ${K} fill="#fff" d="M-7 -79 Q0 -70 7 -79 Z"/>`
+      : `<path d="M-6 -79 Q0 -73 6 -79" fill="none" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>`}`;
+  let hat = "";
+  if (o.hat==="beanie") hat = `<path ${K} fill="#ffb703" d="M-19 -90 Q-19 -110 0 -110 Q19 -110 19 -90 Z"/><rect ${K} x="-20" y="-95" width="40" height="9" rx="4" fill="#fb8500"/><circle ${K} cx="0" cy="-112" r="5" fill="#fff"/>`;
+  if (o.hat==="cap") hat = `<path ${K} fill="#ffd166" d="M-18 -92 Q-17 -108 0 -108 Q17 -108 18 -92 Z"/><path ${K} fill="#f4a100" d="M12 -93 L32 -90 L12 -87 Z"/>`;
+  if (o.girl && o.hat) hat += `<circle ${K} cx="-20" cy="-84" r="6" fill="${HAIR}"/><circle ${K} cx="20" cy="-84" r="6" fill="${HAIR}"/>`;
+  const breath = o.shiver ? [0,1].map(i=>`<circle cx="26" cy="-80" r="${5-i}" fill="#fff" stroke="#c9d6e8" stroke-width="2" opacity="0">
+        <animate attributeName="opacity" values="0;.9;0" dur="2s" begin="${i}s" repeatCount="indefinite"/>${move("0 0;14 -8",2)}</circle>`).join("") : "";
+  const anim = o.shiver ? move("0 0;-1.5 0;1.5 0;0 0",.25) : o.bounce ? move("0 0;0 -7;0 0",.9) : "";
+  return `<g transform="translate(${x},140)"><ellipse cx="0" cy="1" rx="22" ry="4" fill="#00000022"/>
+    <g>${anim}${legs}${shoes}${body}${o.girl&&!o.hat?hair:""}${head}${hat}${arms}${extra}${breath}</g></g>`;
+}
+
+function dog(x, o={}){
+  const c="#d9a066", dk="#8d5a34";
+  const leg = lx => `<rect ${K} x="${lx}" y="-14" width="7" height="14" rx="3" fill="${c}"/>`;
+  const tail = `<g><path d="M-22 -26 Q-34 -38 -30 -48" fill="none" stroke="#2b2d42" stroke-width="10" stroke-linecap="round"/><path d="M-22 -26 Q-34 -38 -30 -48" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>${spin(-15,20,-22,-26,o.sad?1.4:.35)}</g>`;
+  const coat = o.coat ? `<path ${K} fill="#ffd60a" d="M-21 -30 Q0 -42 21 -30 L23 -17 L-23 -17 Z"/>` : "";
+  const tongue = o.tongue ? `<ellipse ${K} cx="36" cy="-26" rx="4" ry="6" fill="#ff7a8a"><animate attributeName="ry" values="5;8;5" dur=".5s" repeatCount="indefinite"/></ellipse>` : "";
+  const sweat = o.sweat ? [0,1].map(i=>`<path fill="#5aa9e6" d="M${12+i*8} -56 q3 5 0 7 q-3 -2 0 -7z">${move("0 0;0 8",1.2)}<animate attributeName="opacity" values="1;0" dur="1.2s" begin="${i*.6}s" repeatCount="indefinite"/></path>`).join("") : "";
+  const anim = o.jump ? move("0 0;0 -16;0 0",.9) : "";
+  return `<g transform="translate(${x},140)"><ellipse cx="0" cy="1" rx="26" ry="4" fill="#00000022"/><g>${anim}
+    ${leg(-18)}${leg(-9)}${leg(6)}${leg(15)}${tail}
+    <ellipse ${K} cx="0" cy="-22" rx="25" ry="13" fill="${c}"/>${coat}
+    ${tongue}<circle ${K} cx="24" cy="-38" r="13" fill="${c}"/>
+    <ellipse ${K} cx="34" cy="-34" rx="9" ry="6" fill="#f1cfa3"/><circle cx="41" cy="-36" r="3.2" fill="#2b2d42"/>
+    <circle cx="25" cy="-42" r="2.4" fill="#2b2d42"/>
+    <ellipse ${K} cx="15" cy="-38" rx="5" ry="10" fill="${dk}" transform="rotate(15 15 -38)"/>
+    ${o.coat?`<path ${K} fill="#ffd60a" d="M13 -46 Q24 -60 35 -46 Z"/>`:""}${sweat}</g></g>`;
+}
+
+function cat(x, o={}){
+  const c="#f4a261";
+  if (o.curled) return `<g transform="translate(${x},140)"><ellipse cx="0" cy="1" rx="28" ry="4" fill="#00000022"/>
+    <g>${move("0 0;0 -1.5;0 0",2.5)}
+    <ellipse ${K} cx="0" cy="-12" rx="26" ry="13" fill="${c}"/>
+    <path d="M-24 -8 Q-22 6 12 1" fill="none" stroke="#2b2d42" stroke-width="10" stroke-linecap="round"/><path d="M-24 -8 Q-22 6 12 1" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>
+    <path ${K} fill="${c}" d="M10 -24 L13 -36 L19 -27 Z"/><path ${K} fill="${c}" d="M22 -26 L28 -36 L30 -23 Z"/>
+    <circle ${K} cx="20" cy="-16" r="11" fill="${c}"/>
+    <path d="M14 -17 q3 2 6 0 M22 -17 q3 2 6 0" fill="none" stroke="#2b2d42" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M-6 -22 q4 -2 6 2 M-14 -18 q4 -2 6 2" fill="none" stroke="#c97b3d" stroke-width="2.4" stroke-linecap="round"/></g>
+    ${[0,1,2].map(i=>`<text x="34" y="-30" font-size="${10+i*3}" font-weight="800" fill="#6c7a96" opacity="0">z<animate attributeName="opacity" values="0;1;0" dur="3s" begin="${i}s" repeatCount="indefinite"/>${move("0 0;10 -18",3)}</text>`).join("")}</g>`;
+  return `<g transform="translate(${x},140)"><ellipse cx="0" cy="1" rx="18" ry="4" fill="#00000022"/>
+    <g><path d="M10 -4 Q32 -4 30 -28" fill="none" stroke="#2b2d42" stroke-width="10" stroke-linecap="round"/><path d="M10 -4 Q32 -4 30 -28" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>${spin(-8,14,10,-4,2)}</g>
+    <ellipse ${K} cx="0" cy="-20" rx="15" ry="20" fill="${c}"/>
+    <path ${K} fill="${c}" d="M-12 -52 L-10 -66 L-2 -56 Z"/><path ${K} fill="${c}" d="M12 -52 L10 -66 L2 -56 Z"/>
+    <circle ${K} cx="0" cy="-46" r="13" fill="${c}"/>
+    <circle cx="-5" cy="-48" r="2.4" fill="#2b2d42"/><circle cx="5" cy="-48" r="2.4" fill="#2b2d42"/>
+    <path d="M-2 -42 L2 -42 L0 -40 Z" fill="#ff7a8a"/>
+    <path d="M-4 -41 L-16 -43 M-4 -40 L-16 -37 M4 -41 L16 -43 M4 -40 L16 -37" stroke="#2b2d42" stroke-width="1.5"/>
+    <path d="M-6 -12 q6 -3 12 0" fill="none" stroke="#c97b3d" stroke-width="2.4" stroke-linecap="round"/></g>`;
+}
+
+const bubble = (text) => `<g class="pop-in"><path ${K} fill="#fff" d="M92 10 h98 a12 12 0 0 1 12 12 v14 a12 12 0 0 1 -12 12 h-14 l14 12 l-30 -12 h-68 a12 12 0 0 1 -12 -12 v-14 a12 12 0 0 1 12 -12 z"/>
+  <text x="141" y="35" text-anchor="middle" font-size="16" font-weight="800" fill="#2b2d42" font-family="Rubik,system-ui,sans-serif">${text}</text></g>`;
+
+function scene(d, out){
+  const tier = out.tier, wet = out.wet, snow = d.cat==="snow", windy = d.windMax>=30;
+  const girl = new Date(d.date).getDate() % 2 === 0;     // כל יום מתחלפים: ילד / ילדה
+  const bg = {hot:"#fff1c9", warm:"#e6f6ff", mild:"#e6f6ff", cool:"#e3ecf7", cold:"#dde6f3", freezing:"#dde6f3"}[tier];
+  const ground = snow ? "#ffffff" : wet ? "#8fae7a" : (tier==="cold"||tier==="freezing") ? "#a9bf8f" : "#8ac926";
+  let k = {girl, topColor:"#ff6b6b", top:"tshirt", bottom:"pants", arm:"down", mouth:"smile"};
+  let pet = "", props = "", say = "";
+  if (tier==="hot"){ Object.assign(k,{bottom:"shorts",hat:"cap",arm:"icecream",mouth:"grin"}); pet = dog(80,{tongue:true,sweat:true}); say="איזה חם! 🍦"; }
+  else if (tier==="warm"){ Object.assign(k,{bottom:"shorts",arm:"wave",bounce:true,mouth:"grin"}); pet = dog(80,{jump:true});
+    props = `<circle ${K} cx="130" cy="118" r="8" fill="#ff7a59">${move("0 0;0 -30;0 0",.9)}</circle>`; say="יאללה לשחק! ⚽"; }
+  else if (tier==="mild"){ Object.assign(k,{top:"long",topColor:"#f15bb5",arm:"wave"}); pet = cat(80);
+    props = `<g>${move("0 0;30 -12;60 4;30 14;0 0",7)}<g transform="translate(120,60)"><path ${K} fill="#ffd166" d="M0 0 L-12 -10 L-12 8 Z"><animateTransform attributeName="transform" type="scale" values="1 1;.3 1;1 1" dur=".4s" repeatCount="indefinite"/></path><path ${K} fill="#ffd166" d="M0 0 L12 -10 L12 8 Z"><animateTransform attributeName="transform" type="scale" values="1 1;.3 1;1 1" dur=".4s" repeatCount="indefinite"/></path></g></g>`;
+    say="איזה נעים 😊"; }
+  else if (tier==="cool"){ Object.assign(k,{top:"hoodie",topColor:"#06d6a0"}); pet = dog(80); say="קצת קריר 🍂"; }
+  else { Object.assign(k,{top:"coat",topColor:"#e85d75",hat:"beanie",arm:"hug",shiver:true,mouth:"o",gloves:tier==="freezing"}); pet = cat(80,{curled:true});
+    say = tier==="freezing" ? "ברררר! קפוא 🥶" : "ברררר! קר 🧥"; }
+
+  if (wet){
+    k.arm = "umbrella"; k.shiver = false; k.bounce = false;
+    pet = dog(80,{coat:true});
+    props += `<ellipse cx="150" cy="138" rx="34" ry="6" fill="#5aa9e6" opacity=".55"/>
+      ${[0,1].map(i=>`<ellipse cx="150" cy="138" rx="6" ry="1.5" fill="none" stroke="#fff" stroke-width="2"><animate attributeName="rx" values="4;30" dur="1.6s" begin="${i*.8}s" repeatCount="indefinite"/><animate attributeName="ry" values="1;5" dur="1.6s" begin="${i*.8}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.6s" begin="${i*.8}s" repeatCount="indefinite"/></ellipse>`).join("")}
+      ${Array.from({length:14},(_,i)=>`<line x1="${10+i*22}" y1="-10" x2="${6+i*22}" y2="0" stroke="#5aa9e6" stroke-width="2.5" stroke-linecap="round">${move(`0 0;0 160`,.9+(i%3)*.2)}</line>`).join("")}`;
+    say = (tier==="cold"||tier==="freezing") ? "קר ורטוב! ☔" : "יש! שלוליות! ☔";
+  }
+  if (snow){
+    props += `<g transform="translate(285,140)"><circle ${K} cx="0" cy="-14" r="15" fill="#fff"/><circle ${K} cx="0" cy="-38" r="11" fill="#fff"/>
+      <circle cx="-4" cy="-40" r="1.8" fill="#2b2d42"/><circle cx="4" cy="-40" r="1.8" fill="#2b2d42"/><path d="M0 -37 L9 -35 L0 -34 Z" fill="#fb8500"/>
+      <rect ${K} x="-8" y="-55" width="16" height="7" fill="#2b2d42"/></g>
+      ${Array.from({length:16},(_,i)=>`<circle cx="${8+i*20}" cy="-6" r="3" fill="#fff" stroke="#c9d6e8">${move(`0 0;8 80;-4 160`,4+(i%4))}</circle>`).join("")}`;
+    say = "שלג!!! ⛄";
+  }
+  if (windy){
+    props += Array.from({length:5},(_,i)=>`<ellipse cx="-10" cy="${30+i*18}" rx="5" ry="2.5" fill="${i%2?"#f4a261":"#8ac926"}">${move(`0 0;170 ${i%2?-10:10};340 0`,2.2+i*.4)}</ellipse>`).join("");
+  }
+  return `<svg class="scene" viewBox="0 0 320 150" role="img" aria-label="ציור של ילד וחיית מחמד במזג האוויר של היום">
+    <rect width="320" height="150" fill="${bg}"/>
+    <path d="M0 128 Q80 116 160 124 T320 122 L320 150 L0 150 Z" fill="${ground}"/>
+    ${pet}${kid(220,k)}${props}${bubble(say)}</svg>`;
+}
+
+/* =====================================================
+   חוקים: מה לובשים
+   ===================================================== */
+function catOf(code){
+  if (code>=95) return "storm";
+  if ([71,73,75,77,85,86].includes(code)) return "snow";
+  if ((code>=61&&code<=67)||(code>=80&&code<=82)) return "rain";
+  if (code>=51&&code<=57) return "drizzle";
+  if (code===45||code===48) return "fog";
+  if (code===3) return "cloudy";
+  if (code===1||code===2) return "partly";
+  return "clear";
+}
+const RANK = {clear:0,partly:1,cloudy:2,fog:3,drizzle:4,rain:5,snow:6,storm:7};
+const worst = cats => cats.reduce((a,b)=>RANK[b]>RANK[a]?b:a,"clear");
+
+function decide(d){
+  const {minFeels,maxFeels,rainMax,windMax,uvMax,cat} = d;
+  let items, mood, say, body, tier;
+  if (minFeels>=26){ tier="hot"; body="hot"; mood="חם! ☀️";
+    items=["tshirt","shorts","sandals","cap","bottle"]; say="חם! כדאי ללבוש <b>חולצה קצרה ומכנסיים קצרים</b>, ולא לשכוח כובע ומים";
+  } else if (minFeels>=21){ tier="warm"; body="warm"; mood="נעים וחמים 😎";
+    items=["tshirt","shorts","sneakers"]; say="נעים בחוץ! <b>חולצה קצרה</b> ומכנסיים ארוכים או קצרים, מה שבא לכם";
+  } else if (minFeels>=16){ tier="mild"; body="warm"; mood="קצת קריר בבוקר 🙂";
+    items=["long","pants","sneakers","hoodie"]; say="בבוקר קריר: <b>חולצה ארוכה דקה</b>, ולשים <b>סוויטשרט בתיק</b>";
+  } else if (minFeels>=11){ tier="cool"; body="cold"; mood="קריר 🍂";
+    items=["hoodie","pants","sneakers"]; say="קריר! כדאי ללבוש <b>קפוצ'ון או סוויטשרט</b> ומכנסיים ארוכים";
+  } else if (minFeels>=6){ tier="cold"; body="cold"; mood="קר! 🧥";
+    items=["coat","beanie","pants","sneakers"]; say="קר בחוץ! כדאי ללבוש <b>מעיל</b> ו<b>כובע גרב</b>";
+  } else { tier="freezing"; body="cold"; mood="ברררר! קר מאוד 🥶";
+    items=["coat","beanie","gloves","pants","sneakers"]; say="קר מאוד! <b>מעיל חם, כובע גרב וכפפות</b>";
+  }
+  const tips=[];
+  const wet = (rainMax>=40 && cat!=="snow") || ["rain","drizzle","storm"].includes(cat);
+  if (cat==="snow") tips.push(["❄️","אולי יירד שלג! נעליים חמות וכפפות"]);
+  if (wet){
+    if (body!=="hot") body="rainy";
+    items.push(minFeels>=16?"raincoat":"umbrella");
+    tips.push(["☔",`סיכוי לגשם ${rainMax}%: לקחת ${minFeels>=16?"מעיל גשם":"מטרייה"}`]);
+    tips.push(["🎒","לסגור טוב את התיק, שהמחברות לא יירטבו"]);
+    mood += " ויכול להיות גשם";
+  }
+  if (cat==="storm") tips.push(["⚡","יש סיכוי לסופת ברקים: בהפסקה נשארים בפנים"]);
+  if (windMax>=30) tips.push(["💨","רוח חזקה! לסגור את המעיל ולהחזיק חזק את הכובע"]);
+  if (cat==="fog") tips.push(["🌫️","יש ערפל: להסתכל טוב לשני הצדדים לפני שחוצים כביש"]);
+  if (maxFeels-minFeels>=8) tips.push(["🧅","בבוקר קר ובצהריים חם יותר: להתלבש בשכבות"]);
+  if (tier==="freezing") tips.push(["🧤","לשים את הכפפות בכיס המעיל, שלא ילכו לאיבוד"]);
+  if (tier==="hot"){ tips.push(["💧","לשתות הרבה מים, גם כשלא צמאים"]); tips.push(["🌳","בהפסקה כדאי לשחק בצל"]); }
+  if (uvMax>=6 && !items.includes("sunscreen")){ items.push("sunscreen"); if(!items.includes("cap")) items.push("cap"); tips.push(["🧴","שמש חזקה: כובע וקרם הגנה"]); }
+  return {items,mood,say,tips:tips.slice(0,4),body,tier,wet};
+}
+
+/* הידעת? — עובדה אחת מתחלפת כל יום */
+const FACTS = [
+  "טיפות גשם קטנות הן עגולות כמו כדור, ולא בצורת דמעה כמו בציורים.",
+  "ברק חם יותר מפני השטח של השמש!",
+  "את הרעם שומעים אחרי הברק, כי האור מהיר הרבה יותר מהקול.",
+  "קשת בענן רואים רק כשהשמש נמצאת מאחורי הגב שלנו.",
+  "עננים עשויים ממיליוני טיפות מים קטנטנות או מגבישי קרח.",
+  "כשקר בחוץ רואים את ההבל שיוצא מהפה, כי האדים שבו מתקררים והופכים לטיפות זעירות.",
+  "בהרים שלנו, כמו בהרי חברון ובירושלים, יורד שלג בחלק מהחורפים.",
+  "רוח נוצרת כשאוויר זז ממקום שהלחץ בו גבוה למקום שהלחץ בו נמוך.",
+  "כלבים מזיעים בעיקר דרך כריות הכפות, ומתקררים כשהם מוציאים לשון ומתנשמים.",
+  "ערפל הוא בעצם ענן שנמצא ממש קרוב לאדמה.",
+  "אור השמש מגיע אלינו בתוך בערך 8 דקות.",
+  "השמש רחוקה מאיתנו בערך 150 מיליון קילומטרים.",
+  "גשם יורד כשטיפות קטנות בענן מתחברות, נעשות כבדות ונופלות.",
+  "הטמפרטורה הכי גבוהה שנמדדה בישראל היא 54 מעלות, בטירת צבי בשנת 1942.",
+  "פתית שלג בנוי תמיד משש זרועות.",
+  "חתולים אוהבים לשכב בשמש, כי זה עוזר להם לשמור על חום הגוף."
+];
+
+/* =====================================================
+   עזרים
+   ===================================================== */
+const nowIL = () => {
+  const p = new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const g = t => p.find(x=>x.type===t).value;
+  return {date:`${g("year")}-${g("month")}-${g("day")}`, hour:+g("hour")};
+};
+const heDate = iso => new Date(iso+"T12:00:00").toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"});
+const r = x => Math.round(x);
+const thermoColor = t => t<=5?"#4cc9f0":t<=12?"#5aa9e6":t<=19?"#8ac926":t<=26?"#ffb703":"#ff5d5d";
+
+/* מתי מראים היום ומתי מחר */
+function modeFor(hour){
+  if (hour >= SWITCH_TO_TOMORROW) return {key:"evening", dayIdx:1, hello:"ערב טוב! 🌙", word:"מחר",   label:"התחזית למחר"};
+  if (hour <  SWITCH_TO_TODAY)    return {key:"night",   dayIdx:0, hello:"לילה טוב! 🌙", word:"הבוקר", label:"התחזית להבוקר"};
+  if (hour < 12)                  return {key:"morning", dayIdx:0, hello:"בוקר טוב! 👋", word:"היום",  label:"היום"};
+  return                                 {key:"day",     dayIdx:0, hello:"שלום! 👋",     word:"היום",  label:"היום"};
+}
+
+/* =====================================================
+   רקע מונפש
+   ===================================================== */
+function paintSky(cat, body, night){
+  const sky = document.getElementById("sky"); sky.innerHTML="";
+  const add = h => sky.insertAdjacentHTML("beforeend",h);
+  if (night){ for(let i=0;i<30;i++) add(`<div class="star" style="left:${Math.random()*100}vw;top:${Math.random()*60}vh;animation-delay:-${Math.random()*2.5}s"></div>`); }
+  else if (body==="hot"||cat==="clear") add(`<div class="glow"></div>`);
+  const clouds = cat==="clear"?1:cat==="partly"?3:5;
+  for(let i=0;i<clouds;i++){
+    const w=90+Math.random()*90, top=Math.random()*55, dur=28+Math.random()*30;
+    add(`<svg class="drift" viewBox="0 0 100 100" style="width:${w}px;top:${top}vh;animation-duration:${dur}s;animation-delay:-${Math.random()*dur}s"><path fill="#ffffffd0" d="M28 72 Q12 72 12 58 Q12 44 28 44 Q30 28 48 28 Q64 28 68 42 Q88 40 88 58 Q88 72 72 72 Z"/></svg>`);
+  }
+  if (["rain","drizzle","storm"].includes(cat) || body==="rainy")
+    for(let i=0;i<45;i++) add(`<div class="drop" style="left:${Math.random()*100}vw;animation-duration:${.7+Math.random()*.6}s;animation-delay:-${Math.random()*2}s"></div>`);
+  if (cat==="snow")
+    for(let i=0;i<40;i++) add(`<div class="flake" style="left:${Math.random()*100}vw;animation-duration:${5+Math.random()*5}s;animation-delay:-${Math.random()*8}s;opacity:${.6+Math.random()*.4}"></div>`);
+}
+
+/* =====================================================
+   בניית העמוד
+   ===================================================== */
+let DATA=null;
+function render(){
+  const d = DATA, out = decide(d), m = d.mode;
+  const night = m.key==="evening"||m.key==="night";
+  document.body.className = night ? "night" : out.body;
+  paintSky(d.cat, out.body, night);
+  let delay = 0; const nx = (s=.12)=> (delay+=s).toFixed(2)+"s";
+
+  const stHTML = d.stations.map(s=>{
+    const pct = Math.max(6, Math.min(100, (s.t+5)/45*100));
+    return `<div class="st" style="animation-delay:${nx(.15)}">
+      <div class="lbl">${s.name}</div><div class="hr">${String(s.h).padStart(2,"0")}:00</div>
+      <div class="ic">${WEATHER_ICON[s.cat]}</div>
+      <div class="thermo"><div class="tube"><div class="fill" data-h="${pct}" style="background:${thermoColor(s.t)}"></div></div><div class="bulb" style="background:${thermoColor(s.t)}"></div></div>
+      <div class="t">${r(s.t)}°</div>
+      <div class="rain">${s.p>=30?`💧${s.p}%`:""}</div></div>`}).join("");
+
+  const feelsNote = (d.minTemp - d.minFeels >= 3)
+    ? `<div class="feels">${d.windMax>=25?"בגלל הרוח ":""}מרגיש כמו <span style="font-size:18px">${r(d.minFeels)}°</span> בלבד ${d.minFeels<=5?"🥶":"🌬️"}</div>` : "";
+
+  const cd = 1.9;
+  const clothesHTML = out.items.map((k,i)=>`<div class="item ${i===0?"wiggle":""}" style="animation-delay:${(cd+i*.22).toFixed(2)}s"><svg viewBox="0 0 100 100" overflow="visible">${C[k][1]}</svg><span>${C[k][0]}</span></div>`).join("");
+  const tStart = cd + out.items.length*.22 + .2;
+  const tipsHTML = out.tips.map((t,i)=>`<div class="tip" style="animation-delay:${(tStart+i*.2).toFixed(2)}s"><span class="e">${t[0]}</span>${t[1]}</div>`).join("");
+  const dayNum = Math.floor(new Date(d.date+"T12:00:00").getTime()/864e5);
+  const fact = FACTS[dayNum % FACTS.length];
+
+  document.getElementById("app").innerHTML = `
+    <section class="card" style="animation-delay:0s">
+      <div class="hero">
+        <div class="big-icon">${WEATHER_ICON[d.cat]}</div>
+        <div>
+          <div class="hello">${m.hello}</div>
+          <div class="date">📍 ${PLACE.name} · ${m.label} · ${heDate(d.date)}</div>
+          <div class="mood">${m.word==="היום"?"":m.word+": "}${out.mood}</div>
+          <div class="range">🌡️ ${r(d.tMin)}° עד ${r(d.tMax)}°</div>
+        </div>
+      </div>
+      ${scene(d,out)}
+    </section>
+    <section class="card" style="animation-delay:.3s">
+      <h2>📊 איך יהיה ${m.word}?</h2>
+      <div class="stations">${stHTML}</div>
+      ${feelsNote}
+    </section>
+    <section class="card" style="animation-delay:${(cd-.3).toFixed(2)}s">
+      <h2>👕 מה לובשים ${m.word}?</h2>
+      <div class="say">${out.say}</div>
+      <div class="clothes">${clothesHTML}</div>
+      <div class="tips">${tipsHTML}</div>
+      <div class="fact" style="animation-delay:${(tStart+out.tips.length*.2+.2).toFixed(2)}s"><b>💡 הידעת?</b>${fact}</div>
+    </section>
+    <button class="again" onclick="render()">🔄 עוד פעם!</button>
+    <div class="foot">התחזית מתעדכנת לבד · מ-17:00 רואים את מחר</div>`;
+
+  setTimeout(()=>document.querySelectorAll(".fill").forEach(f=>f.style.height=f.dataset.h+"%"), 800);
+}
+
+let loadedMode = null, loadedAt = 0;
+async function load(){
+  const q = new URLSearchParams(location.search);
+  const now = nowIL();
+  const hour = window.TEST_HOUR ?? (q.has("at") ? +q.get("at") : now.hour);   // לבדיקות בלבד
+  const mode = modeFor(hour);
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}`+
+    `&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,uv_index`+
+    `&daily=temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(TZ)}&forecast_days=2`;
+  let j = window.PRELOADED;                 // להדגמה בלבד: נתונים שנשמרו מראש
+  if (!j){ const res = await fetch(url,{cache:"no-store"}); if(!res.ok) throw new Error("bad"); j = await res.json(); }
+  const H = j.hourly;
+  const date = j.daily.time[mode.dayIdx];
+  const idx = h => H.time.indexOf(`${date}T${String(h).padStart(2,"0")}:00`);
+  const range = []; for(let h=7;h<=16;h++) range.push(idx(h));
+  const pick = k => range.map(i=>H[k][i]);
+  const stations = STATIONS.map(s=>{
+    const i = idx(s.h);
+    const near = [i-1,i,i+1].filter(x=>x>=0 && H.time[x]?.startsWith(date));
+    return {...s, t:H.temperature_2m[i], p:Math.max(...near.map(x=>H.precipitation_probability[x])), cat:worst(near.map(x=>catOf(H.weather_code[x])))};
+  });
+  DATA = {
+    date, mode, stations,
+    tMin: j.daily.temperature_2m_min[mode.dayIdx], tMax: j.daily.temperature_2m_max[mode.dayIdx],
+    minTemp: Math.min(...pick("temperature_2m")),
+    minFeels: Math.min(...pick("apparent_temperature")), maxFeels: Math.max(...pick("apparent_temperature")),
+    rainMax: Math.max(...pick("precipitation_probability")),
+    windMax: Math.max(...pick("wind_speed_10m")), uvMax: Math.max(...pick("uv_index")),
+    cat: worst(range.map(i=>catOf(H.weather_code[i])))
+  };
+  loadedMode = mode.key; loadedAt = Date.now();
+  render();
+}
+
+function tryLoad(){
+  load().catch(()=>{
+    document.getElementById("app").innerHTML = `<div class="card msg">אופס! לא הצלחנו לבדוק את מזג האוויר 🙈<br><br><button class="again" onclick="tryLoad()">לנסות שוב</button></div>`;
+  });
+}
+tryLoad();
+
+/* אם העמוד נשאר פתוח: מתעדכן לבד כשעוברים מהיום למחר (ולהפך) או אחרי חצי שעה */
+function maybeRefresh(){
+  if (window.PRELOADED) return;
+  if (modeFor(nowIL().hour).key !== loadedMode || Date.now()-loadedAt > 30*60*1000) tryLoad();
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") maybeRefresh(); });
+setInterval(maybeRefresh, 5*60*1000);
+</script>
+</body>
+</html>
