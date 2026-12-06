@@ -472,6 +472,7 @@ function eventsOn(iso){
     if (d===1||d===2) add("rh","ראש השנה","🍎",{main:d===1});
     if (d===9) add("erev-yk","ערב יום כיפור","🤍");
     if (d===10) add("yk","יום כיפור","🤍",{main:true});
+    if (d===14) add("erev-sukkot","ערב סוכות","🌿");
     if (d===15) add("sukkot","סוכות","🌿",{main:true});
     if (d>=16&&d<=20) add("chol-s","חול המועד סוכות","🌿");
     if (d===21) add("hr","הושענא רבה","🌿");
@@ -505,6 +506,8 @@ function eventsOn(iso){
   }
   if (m==="Sivan" && d===5) add("erev-shavuot","ערב שבועות","🌾");
   if (m==="Sivan" && d===6) add("shavuot","שבועות","🌾",{main:true});
+  // תשעה באב: ט׳ באב, ואם נופל בשבת – נדחה לי׳ באב
+  if (m==="Av"){ const b = heb(addDays(iso,9-d)).dow; if (d===(b===6?10:9)) add("9av","תשעה באב","🕯️",{main:true,sad:true}); }
   return out.map(e=>({...e,dow}));
 }
 
@@ -523,7 +526,7 @@ function holidayNotes(today, dayIdx, nightWord){
       if (rel===dayIdx || rel<=1){
         seen.add(e.key);
         notes.push([e.icon, `${when(rel)} ${e.name}${e.key==="chanukah"&&e.ch===1?"! 🍩":""}${candles?" · "+candles:""}`]);
-        if (e.rc && e.dow!==6) notes.push(["👕", rel===0 ? "לא לשכוח: חולצה לבנה לבית הספר" : "להכין חולצה לבנה לבית הספר"]);
+        if (e.rc && e.dow!==6 && !closedOn(addDays(today,rel)).has("s")) notes.push(["👕", rel===0 ? "לא לשכוח: חולצה לבנה לבית הספר" : "להכין חולצה לבנה לבית הספר"]);
       } else if (e.main){
         seen.add(e.key);
         notes.push([e.icon, `${when(rel)} ${e.name}${e.sad?"":"!"}`]);
@@ -532,6 +535,69 @@ function holidayNotes(today, dayIdx, nightWord){
   }
   return notes;
 }
+
+/* =====================================================
+   לוח החופשות של מערכת החינוך – תשפ״ז (2026-2027). מתעדכן פעם בשנה.
+   s = בית ספר יסודי, g = גן ילדים, m = מעון יום.
+   בית ספר וגן: לפי לוח משרד החינוך כפי שפורסם במאקו ובמעריב (לא נמצא קובץ רשמי שאפשר לקרוא).
+   מעון: לפי הקובץ הרשמי של משרד החינוך, אגף הגיל הרך (jewish2026-2027.pdf).
+   ===================================================== */
+const SCHOOL_YEAR = { from:"2026-09-01", to:"2027-08-31" };
+const CLOSED = [
+  ["2026-09-11","2026-09-13","sgm","ראש השנה"],
+  ["2026-09-20","2026-09-21","sgm","יום כיפור"],
+  ["2026-09-22","2026-09-24","sg", "יום כיפור וסוכות"],
+  ["2026-09-25","2026-09-27","sgm","סוכות"],
+  ["2026-09-28","2026-09-30","sg", "סוכות"],
+  ["2026-10-01","2026-10-03","sgm","סוכות"],
+  ["2026-12-06","2026-12-09","sg", "חנוכה"],
+  ["2026-12-10","2026-12-11","sgm","חנוכה"],
+  ["2026-12-12","2026-12-12","sg", "חנוכה"],
+  ["2027-03-23","2027-03-23","sgm","פורים"],
+  ["2027-03-24","2027-03-24","sg", "פורים"],
+  ["2027-04-13","2027-04-18","sg", "פסח"],
+  ["2027-04-19","2027-04-28","sgm","פסח"],
+  ["2027-05-12","2027-05-12","sgm","יום העצמאות"],
+  ["2027-06-10","2027-06-11","sgm","שבועות"],
+  ["2027-07-01","2027-08-09","sg", "החופש הגדול"],
+  ["2027-08-10","2027-08-31","sgm","החופש הגדול"],
+];
+const SHORT_DAYS = [["2027-05-11","m","המעון פתוח רק עד 12:00 (יום הזיכרון)"]];
+const PLACE_NAME = {s:"בית הספר", g:"הגן", m:"המעון"};
+const PLACE_BARE = {s:"בית הספר", g:"גן", m:"מעון"};          // אחרי ב/ל: בגן, למעון
+const withPre = (pre, keys) => listHe(keys.map(k=>pre+PLACE_BARE[k]));
+
+/* באילו מסגרות אין לימודים בתאריך מסוים (Set של s/g/m), ושם החופשה */
+function closedOn(iso){
+  const set = new Set(); let why = "";
+  for (const [a,b,who,name] of CLOSED) if (iso>=a && iso<=b){ for (const c of who) set.add(c); why = name; }
+  set.why = why; return set;
+}
+const listHe = arr => arr.length<=1 ? (arr[0]||"") : arr.slice(0,-1).join(", ")+" ו"+arr[arr.length-1];
+
+/* ההערה על בית ספר / גן / מעון ליום שמוצג */
+function schoolNotes(iso, word){
+  if (iso<SCHOOL_YEAR.from || iso>SCHOOL_YEAR.to) return [];
+  const dow = new Date(iso+"T12:00:00Z").getUTCDay();
+  if (dow===6) return [];                                  // שבת – אין מה להגיד
+  const notes = [], c = closedOn(iso), prev = closedOn(addDays(iso, dow===0?-2:-1));
+  const all = ["s","g","m"], closed = all.filter(k=>c.has(k)), open = all.filter(k=>!c.has(k));
+  const vac = c.why==="החופש הגדול" ? "החופש הגדול" : `חופשת ${c.why}`;
+  if (closed.length===3) notes.push(["🏖️", `${word} אין לימודים בכלל – ${vac}!`]);
+  else if (closed.length) notes.push(["🏖️", `${word} חופש ${withPre("ב",closed)} (${vac}) · ${listHe(open.map(k=>PLACE_NAME[k]))} ${open.length>1?"פתוחים":"פתוח"}`]);
+  // חוזרים אחרי חופשה (לא אחרי סוף שבוע רגיל)
+  const back = all.filter(k=>!c.has(k) && prev.has(k) && dow!==5);
+  if (back.length) notes.push(["🎒", `${word} חוזרים ${withPre("ל",back)}`]);
+  for (const [d,who,txt] of SHORT_DAYS) if (d===iso && !c.has(who)) notes.push(["⏰", txt]);
+  if (!c.has("s")) for (const t of (SCHEDULE[dow]||[])) notes.push(t);
+  return notes;
+}
+
+/* =====================================================
+   מערכת השעות – רק תזכורות כלליות, בלי שמות ובלי מוסדות.
+   0 = ראשון … 5 = שישי. לדוגמה: 2: [["👟","יש ספורט – נעלי ספורט"]]
+   ===================================================== */
+const SCHEDULE = {};
 
 /* מתי מראים היום ומתי מחר */
 function modeFor(hour){
@@ -591,6 +657,7 @@ function render(){
   const fact = FACTS[dayNum % FACTS.length];
   let holi = [];
   try { if (QS.get("video")!=="preview") holi = holidayNotes(d.today, m.dayIdx, m.key==="night"?"הבוקר":"היום"); } catch(e){}
+  try { if (QS.get("video")!=="preview") holi = schoolNotes(d.date, m.word).concat(holi); } catch(e){}
   const holiHTML = holi.length ? `<div class="holi">${holi.map((h,i)=>`<div style="animation-delay:${(.6+i*.15).toFixed(2)}s"><span class="e">${h[0]}</span>${h[1]}</div>`).join("")}</div>` : "";
 
   document.getElementById("app").innerHTML = `
