@@ -65,6 +65,11 @@
   .date{font-size:15px;color:var(--soft);font-weight:500;margin-top:2px}
   .mood{margin-top:6px;font-size:18px;font-weight:700}
   .range{display:inline-block;margin-top:6px;background:#2b2d420d;border-radius:999px;padding:3px 12px;font-weight:700;font-size:16px}
+  .date.heb{margin-top:0;font-weight:700}
+  .holi{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .holi>div{display:flex;align-items:center;gap:8px;background:#fff3c4;border:2px dashed #f4a100;border-radius:14px;padding:7px 12px;
+    font-weight:800;font-size:16px;opacity:0;transform:scale(.8);animation:pop .5s cubic-bezier(.2,1.6,.4,1) forwards}
+  .holi .e{font-size:22px}
   .scene{display:block;width:100%;height:auto;margin-top:12px;border-radius:20px;overflow:hidden}
   .pop-in{transform-box:fill-box;transform-origin:center bottom;animation:popin .6s 1s cubic-bezier(.2,1.6,.4,1) both}
   @keyframes popin{from{transform:scale(0)}to{transform:scale(1)}}
@@ -431,6 +436,103 @@ const heDate = iso => new Date(iso+"T12:00:00").toLocaleDateString("he-IL",{week
 const r = x => Math.round(x);
 const thermoColor = t => t<=5?"#4cc9f0":t<=12?"#5aa9e6":t<=19?"#8ac926":t<=26?"#ffb703":"#ff5d5d";
 
+/* =====================================================
+   תאריך עברי, חגים וראש חודש (מחושב בדפדפן, בלי שירות חיצוני)
+   ===================================================== */
+const addDays = (iso,n) => new Date(Date.parse(iso+"T12:00:00Z")+n*864e5).toISOString().slice(0,10);
+const HEB_MONTH = {Tishri:"תשרי",Heshvan:"חשוון",Kislev:"כסלו",Tevet:"טבת",Shevat:"שבט",Adar:"אדר","Adar I":"אדר א׳","Adar II":"אדר ב׳",
+                   Nisan:"ניסן",Iyar:"אייר",Sivan:"סיוון",Tamuz:"תמוז",Av:"אב",Elul:"אלול"};
+const HEB_FMT = new Intl.DateTimeFormat("en-u-ca-hebrew",{timeZone:"UTC",day:"numeric",month:"long",year:"numeric"});
+function heb(iso){
+  const dt = new Date(iso+"T12:00:00Z"), p = HEB_FMT.formatToParts(dt);
+  const g = t => (p.find(x=>x.type===t)||{}).value;
+  return {m:g("month"), d:+g("day"), y:+(g("year")||g("relatedYear")), dow:dt.getUTCDay()};
+}
+function gem(n){   // מספר באותיות: 26 → כ״ו
+  const L = [[400,"ת"],[300,"ש"],[200,"ר"],[100,"ק"],[90,"צ"],[80,"פ"],[70,"ע"],[60,"ס"],[50,"נ"],[40,"מ"],[30,"ל"],[20,"כ"],[10,"י"],[9,"ט"],[8,"ח"],[7,"ז"],[6,"ו"],[5,"ה"],[4,"ד"],[3,"ג"],[2,"ב"],[1,"א"]];
+  let s = ""; n %= 1000;
+  while (n>0){ if (n===15){s+="טו";break;} if (n===16){s+="טז";break;} const [v,c]=L.find(([v])=>v<=n); s+=c; n-=v; }
+  return s.length===1 ? s+"׳" : s.slice(0,-1)+"״"+s.slice(-1);
+}
+const hebDateText = iso => { const h = heb(iso); return `${gem(h.d)} ב${HEB_MONTH[h.m]||h.m} ${gem(h.y)}`; };
+
+const NUM = ["","ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","שמיני"];
+/* מה קורה ביום מסוים. main = חג שכדאי לספור אליו לאחור */
+function eventsOn(iso){
+  const {m,d,dow} = heb(iso), out = [];
+  const add = (key,name,icon,o={}) => out.push({key,name,icon,...o});
+  const isAdar = m==="Adar"||m==="Adar II";
+  // ראש חודש: יום ל׳ של החודש הקודם ויום א׳ (חוץ מראש השנה)
+  if (d===30 || (d===1 && m!=="Tishri")){
+    const mm = d===30 ? heb(addDays(iso,1)).m : m;
+    add("rc-"+mm, `ראש חודש ${HEB_MONTH[mm]||mm}`, "🌙", {main:true, rc:true});
+  }
+  if (m==="Elul" && d===29) add("erev-rh","ערב ראש השנה","🍎");
+  if (m==="Tishri"){
+    if (d===1||d===2) add("rh","ראש השנה","🍎",{main:d===1});
+    if (d===9) add("erev-yk","ערב יום כיפור","🤍");
+    if (d===10) add("yk","יום כיפור","🤍",{main:true});
+    if (d===15) add("sukkot","סוכות","🌿",{main:true});
+    if (d>=16&&d<=20) add("chol-s","חול המועד סוכות","🌿");
+    if (d===21) add("hr","הושענא רבה","🌿");
+    if (d===22) add("st","שמחת תורה","📜",{main:true});
+  }
+  // חנוכה: מכ״ה בכסלו, 8 ימים (כסלו יכול להיות 29 או 30 ימים)
+  let ch = 0;
+  if (m==="Kislev" && d>=25) ch = d-24;
+  if (m==="Tevet"){ const kislevLen = heb(addDays(iso,-d)).d; ch = d + kislevLen - 24; if (ch>8) ch = 0; }
+  if (ch) add("chanukah", ch===1 ? "חנוכה" : ch===8 ? "יום אחרון של חנוכה" : `יום ${NUM[ch]} של חנוכה`, "🕎", {main:ch===1, ch});
+  if (m==="Kislev" && d===24) add("erev-ch","ערב חנוכה","🕎",{ch:0});
+  if (m==="Shevat" && d===15) add("tubishvat","ט״ו בשבט","🌳",{main:true});
+  if (isAdar && d===14) add("purim","פורים","🎭",{main:true});
+  if (isAdar && d===15) add("shushan","שושן פורים","🎭");
+  if (m==="Nisan"){
+    if (d===14) add("erev-pesach","ערב פסח","🍷");
+    if (d===15) add("pesach","פסח","🍷",{main:true});
+    if (d>=16&&d<=20) add("chol-p","חול המועד פסח","🍷");
+    if (d===21) add("shvii","שביעי של פסח","🌊");
+    // יום השואה: כ״ז בניסן, זז אם נופל ביום שישי או ראשון
+    const b = heb(addDays(iso,27-d)).dow, shoah = b===5?26 : b===0?28 : 27;
+    if (d===shoah) add("shoah","יום השואה","🕯️",{main:true,sad:true});
+  }
+  if (m==="Iyar"){
+    // יום העצמאות: ה׳ באייר, זז לפי היום בשבוע. יום הזיכרון יום לפני
+    const b = heb(addDays(iso,5-d)).dow, atz = b===5?4 : b===6?3 : b===1?6 : 5;
+    if (d===atz-1) add("zikaron","יום הזיכרון","🕯️",{main:true,sad:true});
+    if (d===atz) add("atzmaut","יום העצמאות","🇮🇱",{main:true});
+    if (d===18) add("lag","ל״ג בעומר","🔥",{main:true});
+    if (d===28) add("yy","יום ירושלים","🏛️",{main:true});
+  }
+  if (m==="Sivan" && d===5) add("erev-shavuot","ערב שבועות","🌾");
+  if (m==="Sivan" && d===6) add("shavuot","שבועות","🌾",{main:true});
+  return out.map(e=>({...e,dow}));
+}
+
+/* ההערות שמופיעות בכרטיס: היום/מחר, וספירה לאחור עד 3 ימים */
+function holidayNotes(today, dayIdx, nightWord){
+  const notes = [], seen = new Set();
+  const when = rel => rel===0 ? nightWord : rel===1 ? "מחר" : rel===2 ? "עוד יומיים" : `עוד ${rel} ימים`;
+  for (let rel=0; rel<=3; rel++){
+    for (const e of eventsOn(addDays(today,rel))){
+      if (seen.has(e.key)) continue;
+      const shown = rel>=dayIdx;                   // בערב: היום כבר עבר, מראים רק הדלקת נרות
+      // נרות חנוכה של הערב
+      const n = (rel===0 && e.ch!==undefined) ? e.ch+1 : 0;
+      const candles = n===1 ? "הערב מדליקים נר ראשון של חנוכה!" : (n>1 && n<=8) ? `הערב מדליקים ${n} נרות` : "";
+      if (!shown || e.key==="erev-ch"){ if (shown) seen.add(e.key); if (candles) notes.push(["🕎", candles]); continue; }
+      if (rel===dayIdx || rel<=1){
+        seen.add(e.key);
+        notes.push([e.icon, `${when(rel)} ${e.name}${e.key==="chanukah"&&e.ch===1?"! 🍩":""}${candles?" · "+candles:""}`]);
+        if (e.rc && e.dow!==6) notes.push(["👕", rel===0 ? "לא לשכוח: חולצה לבנה לבית הספר" : "להכין חולצה לבנה לבית הספר"]);
+      } else if (e.main){
+        seen.add(e.key);
+        notes.push([e.icon, `${when(rel)} ${e.name}${e.sad?"":"!"}`]);
+      }
+    }
+  }
+  return notes;
+}
+
 /* מתי מראים היום ומתי מחר */
 function modeFor(hour){
   if (hour >= SWITCH_TO_TOMORROW) return {key:"evening", dayIdx:1, hello:"ערב טוב! 🌙", word:"מחר",   label:"התחזית למחר"};
@@ -487,6 +589,9 @@ function render(){
   const tipsHTML = out.tips.map((t,i)=>`<div class="tip" style="animation-delay:${(tStart+i*.2).toFixed(2)}s"><span class="e">${t[0]}</span>${t[1]}</div>`).join("");
   const dayNum = Math.floor(new Date(d.date+"T12:00:00").getTime()/864e5);
   const fact = FACTS[dayNum % FACTS.length];
+  let holi = [];
+  try { if (QS.get("video")!=="preview") holi = holidayNotes(d.today, m.dayIdx, m.key==="night"?"הבוקר":"היום"); } catch(e){}
+  const holiHTML = holi.length ? `<div class="holi">${holi.map((h,i)=>`<div style="animation-delay:${(.6+i*.15).toFixed(2)}s"><span class="e">${h[0]}</span>${h[1]}</div>`).join("")}</div>` : "";
 
   document.getElementById("app").innerHTML = `
     <section class="card" style="animation-delay:0s">
@@ -495,10 +600,12 @@ function render(){
         <div>
           <div class="hello">${m.hello}</div>
           <div class="date">📍 ${PLACE.name} · ${m.label} · ${heDate(d.date)}</div>
+          <div class="date heb">${hebDateText(d.date)}</div>
           <div class="mood">${m.word==="היום"?"":m.word+": "}${out.mood}</div>
           <div class="range">🌡️ ${r(d.tMin)}° עד ${r(d.tMax)}°</div>
         </div>
       </div>
+      ${holiHTML}
       ${scene(d,out)}
     </section>
     <section class="card" style="animation-delay:.3s">
@@ -541,7 +648,7 @@ async function load(){
     return {...s, t:H.temperature_2m[i], p:Math.max(...near.map(x=>H.precipitation_probability[x])), cat:worst(near.map(x=>catOf(H.weather_code[x])))};
   });
   DATA = {
-    date, mode, stations,
+    date, mode, stations, today: j.daily.time[0],
     tMin: j.daily.temperature_2m_min[mode.dayIdx], tMax: j.daily.temperature_2m_max[mode.dayIdx],
     minTemp: Math.min(...pick("temperature_2m")),
     minFeels: Math.min(...pick("apparent_temperature")), maxFeels: Math.max(...pick("apparent_temperature")),
