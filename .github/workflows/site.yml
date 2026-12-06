@@ -1,0 +1,56 @@
+# בונה את האתר בענן של GitHub ומעלה אותו לאוויר.
+# רץ: בכל שינוי בקבצים, פעם ביום בבוקר, או ידנית (לשונית Actions → Run workflow).
+# מה הוא עושה: מעתיק את האתר, מוסיף את קובצי הגופן, מצלם תמונה לתצוגה המקדימה,
+# ומקליט "סרטון של היום" להעברה בוואטסאפ. שום דבר מזה לא רץ על המחשב בבית.
+name: בניית האתר, תמונה וסרטון
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 2 * * *"   # 04:30 בחורף / 05:30 בקיץ (שעון ישראל)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # כלי הצילום (Playwright של Microsoft) וכלי הוידאו (ffmpeg של Ubuntu). רק בענן.
+      # אם משהו כאן נכשל, האתר עצמו עדיין עולה – רק בלי תמונה וסרטון חדשים.
+      - name: כלים לצילום ולסרטון
+        continue-on-error: true
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.65.2
+          npx playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: בניית האתר
+        run: node tools/build.mjs
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

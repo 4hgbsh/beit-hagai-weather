@@ -4,11 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>מה לובשים היום בבית חגי? 🌤️</title>
+<meta name="description" content="מזג האוויר להיום והמלצה מה ללבוש, לילדים בבית חגי. מתעדכן לבד כל יום.">
 <meta name="theme-color" content="#5aa9e6">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<!-- תצוגה מקדימה כששולחים את הקישור בוואטסאפ / טלגרם -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="מה לובשים היום? 🌤️">
+<meta property="og:description" content="מזג האוויר והמלצה מה ללבוש, לילדים בבית חגי. מתעדכן לבד כל בוקר.">
+<meta property="og:url" content="https://4hgbsh.github.io/beit-hagai-weather/">
+<meta property="og:image" content="https://4hgbsh.github.io/beit-hagai-weather/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌤️</text></svg>">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
+  /* הגופן נשמר באתר עצמו, כדי שאף כניסה לא תישלח ל-Google */
+  @font-face{font-family:"Rubik";font-style:normal;font-weight:500 800;font-display:swap;
+    src:url(fonts/rubik-hebrew.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+  @font-face{font-family:"Rubik";font-style:normal;font-weight:500 800;font-display:swap;
+    src:url(fonts/rubik-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  /* מצב צילום סרטון (רק למשימה בענן) */
+  html.video body{zoom:2}
+  html.video .again, html.video .foot{display:none}
+  .foot a{color:inherit}
   :root{ --ink:#2b2d42; --card:#ffffffee; --sky1:#7cc6fe; --sky2:#cfe9ff; --accent:#ff7a59; --soft:#6c7a96; }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
@@ -121,7 +140,14 @@ const PLACES = {
   "beit-hagai": { name:"בית חגי", lat:31.49, lon:35.10 }
 };
 const DEFAULT_PLACE = "beit-hagai";
-const PLACE = PLACES[new URLSearchParams(location.search).get("place")] || PLACES[DEFAULT_PLACE];
+const QS = new URLSearchParams(location.search);
+const PLACE_KEY = PLACES[QS.get("place")] ? QS.get("place") : DEFAULT_PLACE;
+const PLACE = PLACES[PLACE_KEY];
+const VIDEO = QS.has("video");                 // מצב צילום בענן
+if (VIDEO) document.documentElement.classList.add("video");
+
+// מונה כניסות אנונימי (GoatCounter). כשיהיה קוד – כותבים אותו כאן, למשל "beit-hagai-weather"
+const GOATCOUNTER = "";
 const LAT = PLACE.lat, LON = PLACE.lon;   // מיקום כללי של היישוב (לא כתובת)
 const TZ  = "Asia/Jerusalem";
 const SWITCH_TO_TOMORROW = 17;        // מ-17:00 מראים את מחר
@@ -488,7 +514,7 @@ function render(){
       <div class="fact" style="animation-delay:${(tStart+out.tips.length*.2+.2).toFixed(2)}s"><b>💡 הידעת?</b>${fact}</div>
     </section>
     <button class="again" onclick="render()">🔄 עוד פעם!</button>
-    <div class="foot">התחזית מתעדכנת לבד · מ-17:00 רואים את מחר</div>`;
+    <div class="foot">התחזית מתעדכנת לבד · מ-17:00 רואים את מחר${location.protocol.startsWith("http") ? ` · <a href="media/today.mp4">🎬 סרטון להעברה</a>` : ""}</div>`;
 
   setTimeout(()=>document.querySelectorAll(".fill").forEach(f=>f.style.height=f.dataset.h+"%"), 800);
 }
@@ -533,6 +559,17 @@ function tryLoad(){
   });
 }
 tryLoad();
+
+/* ספירת כניסה אנונימית: בלי עוגיות, בלי קוד חיצוני – רק "פיקסל" אחד.
+   כניסה עם ?me=1 מסמנת את הטלפון שלך, כדי שהכניסות שלך לא ייספרו. */
+(function count(){
+  if (QS.get("me")==="1") { try{ localStorage.setItem("skipgc","t"); }catch(e){} }
+  if (QS.get("me")==="0") { try{ localStorage.removeItem("skipgc"); }catch(e){} }
+  let mine = false; try{ mine = localStorage.getItem("skipgc")==="t"; }catch(e){}
+  if (!GOATCOUNTER || VIDEO || window.PRELOADED || mine || !location.protocol.startsWith("http")) return;
+  const p = new URLSearchParams({p:"/"+PLACE_KEY, t:document.title, r:document.referrer, rnd:Math.random().toString(36).slice(2)});
+  new Image().src = `https://${GOATCOUNTER}.goatcounter.com/count?${p}`;
+})();
 
 /* אם העמוד נשאר פתוח: מתעדכן לבד כשעוברים מהיום למחר (ולהפך) או אחרי חצי שעה */
 function maybeRefresh(){
